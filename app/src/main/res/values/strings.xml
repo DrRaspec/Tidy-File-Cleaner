@@ -193,4 +193,18 @@
         <item quantity="one">%d file couldn\'t be restored.</item>
         <item quantity="other">%d files couldn\'t be restored.</item>
     </plurals>
+
+    <string name="preview_location">Location</string>
+    <string name="preview_size">Size</string>
+    <string name="preview_modified">Modified</string>
+    <string name="preview_type">Type</string>
+    <string name="preview_missing">This file no longer exists on your phone.</string>
+    <string name="preview_open">Open file</string>
+    <string name="preview_open_failed">No app can open this file.</string>
+    <string name="preview_select">Select for Trash</string>
+    <string name="preview_unselect">Remove from selection</string>
+    <string name="preview_keeper">This is the copy that stays.</string>
+    <string name="preview_close">Close</string>
+    <string name="preview_play_cd">Video preview</string>
+    <string name="preview_tap_hint">Tap a file to preview it</string>
 </resources>

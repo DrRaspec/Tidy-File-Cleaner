@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lets "Open file" share a single file with the viewer app the user picks. Not exported; access is granted per intent. -->
+<paths>
+    <root-path name="storage" path="." />
+</paths>

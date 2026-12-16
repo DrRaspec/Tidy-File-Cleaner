@@ -22,7 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -55,6 +55,7 @@ import dev.bunleng.tidyfilecleaner.data.FileItem
 import dev.bunleng.tidyfilecleaner.data.ReviewGroup
 import dev.bunleng.tidyfilecleaner.data.formatBytes
 import dev.bunleng.tidyfilecleaner.ui.components.ConfirmTrashSheet
+import dev.bunleng.tidyfilecleaner.ui.components.FilePreviewSheet
 import dev.bunleng.tidyfilecleaner.ui.components.FileRow
 import dev.bunleng.tidyfilecleaner.ui.components.PrimaryButton
 import dev.bunleng.tidyfilecleaner.ui.components.QuietButton
@@ -98,6 +99,7 @@ fun ReviewScreen(
     onBack: () -> Unit,
 ) {
     var showConfirm by rememberSaveable { mutableStateOf(false) }
+    var previewPath by rememberSaveable { mutableStateOf<String?>(null) }
     val lines = remember(type, groups) { buildLines(type, groups) }
     val totalFiles = remember(groups) { groups.sumOf { it.files.size } }
     val reclaimable = remember(groups) { groups.sumOf { g -> g.removable.sumOf { it.sizeBytes } } }
@@ -164,7 +166,7 @@ fun ReviewScreen(
                                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
                                 )
                             }
-                            is Line.Item -> FileLine(line, checked = line.file.path in selected, onToggle = { onToggle(line.file.path) })
+                            is Line.Item -> FileLine(line, checked = line.file.path in selected, onToggle = { onToggle(line.file.path) }, onOpen = { previewPath = line.file.path })
                         }
                     }
                 }
@@ -179,6 +181,16 @@ fun ReviewScreen(
         }
     }
 
+    previewPath?.let { path ->
+        val item = lines.firstOrNull { it is Line.Item && it.file.path == path } as Line.Item?
+        if (item == null) previewPath = null else FilePreviewSheet(
+            file = item.file,
+            checked = if (item.keeper) null else path in selected,
+            onToggle = { onToggle(path) },
+            onDismiss = { previewPath = null },
+        )
+    }
+
     if (showConfirm) {
         ConfirmTrashSheet(
             count = selectedCount,
@@ -191,15 +203,15 @@ fun ReviewScreen(
 }
 
 @Composable
-private fun FileLine(line: Line.Item, checked: Boolean, onToggle: () -> Unit) {
+private fun FileLine(line: Line.Item, checked: Boolean, onToggle: () -> Unit, onOpen: () -> Unit) {
     Surface(
         shape = sliceShape(first = line.first, last = line.last),
         color = MaterialTheme.colorScheme.surface,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        val rowModifier = if (line.keeper) Modifier else Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle() })
+        val rowModifier = Modifier.clickable(onClickLabel = stringResource(R.string.preview_tap_hint), role = Role.Button, onClick = onOpen)
         Column(Modifier.padding(bottom = if (line.last) 6.dp else 0.dp, top = if (line.first) 6.dp else 0.dp)) {
-            FileRow(modifier = rowModifier, kind = line.file.kind, name = line.file.name, detail = line.file.detail, minHeight = 64.dp) {
+            FileRow(modifier = rowModifier, kind = line.file.kind, name = line.file.name, detail = line.file.detail, minHeight = 72.dp, path = line.file.path) {
                 if (line.keeper) {
                     Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(end = 8.dp)) {
                         Text(
@@ -212,8 +224,7 @@ private fun FileLine(line: Line.Item, checked: Boolean, onToggle: () -> Unit) {
                 } else {
                     Checkbox(
                         checked = checked,
-                        onCheckedChange = null,
-                        modifier = Modifier.padding(12.dp),
+                        onCheckedChange = { onToggle() },
                         colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, checkmarkColor = MaterialTheme.colorScheme.onPrimary),
                     )
                 }

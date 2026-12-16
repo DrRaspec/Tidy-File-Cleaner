@@ -3,6 +3,7 @@ package dev.bunleng.tidyfilecleaner.ui.components
 import androidx.compose.ui.res.stringResource
 import dev.bunleng.tidyfilecleaner.R
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,6 +28,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -34,6 +36,11 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
+import dev.bunleng.tidyfilecleaner.data.rememberThumbnail
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -79,7 +86,10 @@ fun TidyScreen(content: @Composable BoxScope.() -> Unit) {
             .windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter,
     ) {
-        Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize(), content = content)
+        // A plain Box does not set the default text color, so unstyled text stayed black on the dark background.
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onBackground) {
+            Box(Modifier.widthIn(max = MaxContentWidth).fillMaxSize(), content = content)
+        }
     }
 }
 
@@ -207,19 +217,36 @@ fun sliceShape(first: Boolean, last: Boolean): androidx.compose.ui.graphics.Shap
     bottomEnd = if (last) 24.dp else 0.dp,
 )
 
+private val ThumbSize = 56.dp
+
 @Composable
-fun FileThumb(kind: FileKind, modifier: Modifier = Modifier) {
+fun FileThumb(kind: FileKind, modifier: Modifier = Modifier, path: String? = null) {
     val (icon, color) = when (kind) {
         FileKind.Photo -> TidyIcons.Photo to MaterialTheme.tidy.blue
         FileKind.Document -> TidyIcons.Document to MaterialTheme.tidy.coral
         FileKind.Video -> TidyIcons.Play to MaterialTheme.tidy.lilac
         FileKind.Folder -> TidyIcons.Folder to MaterialTheme.tidy.yellow
     }
+    val px = with(LocalDensity.current) { ThumbSize.roundToPx() * 2 }
+    val bitmap by rememberThumbnail(path, kind, px)
+    val tint = MaterialTheme.tidy.onAccent.copy(alpha = 0.7f)
     Box(
-        modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(color),
+        modifier.size(ThumbSize).clip(RoundedCornerShape(14.dp)).background(color),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = null, tint = MaterialTheme.tidy.onAccent.copy(alpha = 0.7f), modifier = Modifier.size(26.dp))
+        val image = bitmap
+        if (image != null) {
+            Image(image, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (kind == FileKind.Video) {
+                Icon(TidyIcons.Play, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+            }
+        } else {
+            val ext = if (kind == FileKind.Document && path != null) path.substringAfterLast('.', "").take(4).uppercase() else ""
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(if (ext.isEmpty()) 26.dp else 22.dp))
+                if (ext.isNotEmpty()) Text(ext, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.ExtraBold), color = tint, maxLines = 1)
+            }
+        }
     }
 }
 
@@ -231,6 +258,7 @@ fun FileRow(
     name: String,
     detail: String,
     minHeight: Dp,
+    path: String? = null,
     trailing: @Composable () -> Unit,
 ) {
     Row(
@@ -238,7 +266,7 @@ fun FileRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FileThumb(kind)
+        FileThumb(kind, path = path)
         Box(Modifier.weight(1f)) {
             Column {
                 Text(name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)

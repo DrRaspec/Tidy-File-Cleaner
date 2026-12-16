@@ -13,3 +13,13 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Signing secrets
+*.jks
+*.keystore
+keystore.properties
+
+# IDE
+/.idea/
+*.aab
+*.apk

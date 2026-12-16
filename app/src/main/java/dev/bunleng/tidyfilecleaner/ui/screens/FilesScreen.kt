@@ -43,9 +43,11 @@ import androidx.compose.ui.unit.dp
 import dev.bunleng.tidyfilecleaner.data.BrowserSort
 import dev.bunleng.tidyfilecleaner.data.BrowserState
 import dev.bunleng.tidyfilecleaner.data.detail
+import dev.bunleng.tidyfilecleaner.data.toFileItem
 import dev.bunleng.tidyfilecleaner.data.formatBytes
 import dev.bunleng.tidyfilecleaner.ui.components.BottomNav
 import dev.bunleng.tidyfilecleaner.ui.components.ConfirmTrashSheet
+import dev.bunleng.tidyfilecleaner.ui.components.FilePreviewSheet
 import dev.bunleng.tidyfilecleaner.ui.components.FileRow
 import dev.bunleng.tidyfilecleaner.ui.components.PrimaryButton
 import dev.bunleng.tidyfilecleaner.ui.components.Tab
@@ -70,6 +72,7 @@ fun FilesScreen(
     onSelectTab: (Tab) -> Unit,
 ) {
     var showConfirm by rememberSaveable { mutableStateOf(false) }
+    var previewPath by rememberSaveable { mutableStateOf<String?>(null) }
     val atRoot = state.path == rootPath
     val picked = remember(state.entries, state.selected) {
         val files = state.entries.filter { it.path in state.selected }
@@ -162,9 +165,9 @@ fun FilesScreen(
                                     val rowModifier = if (entry.isDir) {
                                         Modifier.clickable(role = Role.Button) { onOpenFolder(entry.path) }
                                     } else {
-                                        Modifier.toggleable(value = checked, role = Role.Checkbox, onValueChange = { onToggle(entry.path) })
+                                        Modifier.clickable(onClickLabel = stringResource(R.string.preview_tap_hint), role = Role.Button) { previewPath = entry.path }
                                     }
-                                    FileRow(modifier = rowModifier, kind = entry.kind, name = entry.name, detail = entry.detail(), minHeight = 64.dp) {
+                                    FileRow(modifier = rowModifier, kind = entry.kind, name = entry.name, detail = entry.detail(), minHeight = 72.dp, path = entry.path) {
                                         if (entry.isDir) {
                                             // The top-level folders (Download, DCIM, Android...) stay protected.
                                             if (File(entry.path).parent != rootPath) {
@@ -178,8 +181,7 @@ fun FilesScreen(
                                         } else {
                                             Checkbox(
                                                 checked = checked,
-                                                onCheckedChange = null,
-                                                modifier = Modifier.padding(12.dp),
+                                                onCheckedChange = { onToggle(entry.path) },
                                                 colors = CheckboxDefaults.colors(checkedColor = MaterialTheme.colorScheme.primary, checkmarkColor = MaterialTheme.colorScheme.onPrimary),
                                             )
                                         }
@@ -218,6 +220,16 @@ fun FilesScreen(
         } else {
             BottomNav(Tab.Files, onSelectTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp))
         }
+    }
+
+    previewPath?.let { path ->
+        val entry = state.entries.firstOrNull { it.path == path && !it.isDir }
+        if (entry == null) previewPath = null else FilePreviewSheet(
+            file = entry.toFileItem(),
+            checked = path in state.selected,
+            onToggle = { onToggle(path) },
+            onDismiss = { previewPath = null },
+        )
     }
 
     if (showConfirm) {
