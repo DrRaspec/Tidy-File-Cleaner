@@ -1,0 +1,196 @@
+<resources>
+    <string name="app_name">Tidy File Cleaner</string>
+
+    <!-- Shared -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_delete">Delete</string>
+    <string name="common_allow_access">Allow access</string>
+    <string name="unit_mb">%d MB</string>
+    <string name="unit_days">%d days</string>
+    <plurals name="unit_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="unit_items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="unit_photos">
+        <item quantity="one">%d photo</item>
+        <item quantity="other">%d photos</item>
+    </plurals>
+
+    <!-- Bottom navigation -->
+    <string name="nav_clean">Clean</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_settings">Settings</string>
+
+    <!-- Categories -->
+    <string name="cat_duplicates">Duplicates</string>
+    <string name="cat_similar_photos">Similar photos</string>
+    <string name="cat_large_files">Large files</string>
+    <string name="cat_screenshots">Screenshots</string>
+    <string name="cat_old_downloads">Old downloads</string>
+    <string name="cat_junk_files">Junk files</string>
+    <string name="cat_not_scanned">Not scanned yet</string>
+    <string name="cat_nothing_found">Nothing found</string>
+
+    <!-- Access -->
+    <string name="access_title">Let Tidy look at your files</string>
+    <string name="access_subtitle">It needs access to find duplicates and big files.</string>
+    <string name="access_feature_local_title">Stays on your phone</string>
+    <string name="access_feature_local_detail">Your files are never uploaded.</string>
+    <string name="access_feature_approve_title">You approve every cleanup</string>
+    <string name="access_feature_approve_detail">Nothing is removed until you review it.</string>
+    <string name="access_feature_trash_title">30 days to change your mind</string>
+    <string name="access_feature_trash_detail">Cleaned files wait in Trash first.</string>
+    <string name="access_not_now">Not now</string>
+    <string name="access_note">Android will ask you to confirm.</string>
+
+    <!-- Scanning -->
+    <string name="scan_title">Looking for clutter</string>
+    <string name="scan_subtitle">This can take a minute on a full phone.</string>
+    <string name="scan_stop">Stop scan</string>
+    <string name="scan_done_cd">Done</string>
+    <string name="stage_starting">Starting</string>
+    <string name="stage_finding">Finding files</string>
+    <string name="stage_comparing">Comparing files</string>
+    <string name="stage_photos">Looking at photos</string>
+    <string name="stage_done">Done</string>
+
+    <!-- Home -->
+    <string name="home_title">Clean up</string>
+    <plurals name="home_ways">
+        <item quantity="one">%d way to free space</item>
+        <item quantity="other">%d ways to free space</item>
+    </plurals>
+    <string name="home_scan_hint">Scan to see what can go</string>
+    <string name="home_what_to_clean">What to clean</string>
+    <string name="home_phone_storage">Phone storage</string>
+    <string name="home_storage_used">%1$s of %2$s used</string>
+    <string name="home_not_scanned">Not scanned</string>
+    <string name="home_yet">yet</string>
+    <string name="home_freeable">can be freed safely</string>
+    <string name="home_review">Review</string>
+    <string name="home_scan">Scan</string>
+    <string name="home_open_trash">Open Trash</string>
+
+    <!-- Review -->
+    <plurals name="review_summary_groups">
+        <item quantity="one">%1$d files in %2$d group</item>
+        <item quantity="other">%1$d files in %2$d groups</item>
+    </plurals>
+    <string name="review_smart_select">Smart select</string>
+    <string name="review_select_all">Select all</string>
+    <string name="review_select_none">Select none</string>
+    <string name="review_keep">Keep</string>
+    <string name="review_moving">Moving…</string>
+    <string name="review_select_prompt">Select files to clean</string>
+    <plurals name="review_move">
+        <item quantity="one">Move %d file to Trash</item>
+        <item quantity="other">Move %d files to Trash</item>
+    </plurals>
+    <string name="review_bar_keeps">%s · one copy of each is kept</string>
+    <string name="review_bar_restore">%s · restore any time for 30 days</string>
+    <string name="review_empty_title">Nothing here</string>
+    <string name="review_empty_body">Tidy didn\'t find any %s.</string>
+    <string name="review_back_home">Back to Clean up</string>
+    <plurals name="heading_copies">
+        <item quantity="one">%1$s · %2$d COPY</item>
+        <item quantity="other">%1$s · %2$d COPIES</item>
+    </plurals>
+    <plurals name="heading_similar">
+        <item quantity="one">SIMILAR · %d PHOTO</item>
+        <item quantity="other">SIMILAR · %d PHOTOS</item>
+    </plurals>
+
+    <!-- Confirm sheet -->
+    <plurals name="confirm_title">
+        <item quantity="one">Move %d file to Trash?</item>
+        <item quantity="other">Move %d files to Trash?</item>
+    </plurals>
+    <string name="confirm_body">%s moves to Trash. You can restore it for 30 days. The space is freed when Trash is emptied.</string>
+    <string name="confirm_keeps_one">One copy of each file stays where it is.</string>
+    <string name="confirm_folders_note">Selected folders move with everything inside them.</string>
+    <string name="confirm_action">Move to Trash</string>
+
+    <!-- Done -->
+    <string name="done_moved">moved to Trash</string>
+    <string name="done_storage_used">Storage used</string>
+    <string name="done_of_total"> of %s</string>
+    <string name="done_waiting">%s is waiting in Trash. Empty it to free the space now, or it clears itself after 30 days.</string>
+    <string name="done_next_up">Next up</string>
+    <string name="done_next_value">%1$s · %2$s</string>
+    <string name="done_done">Done</string>
+    <string name="done_undo">Undo, restore from Trash</string>
+
+    <!-- Trash -->
+    <string name="trash_title">Trash</string>
+    <string name="trash_banner">Files are deleted for good after 30 days.</string>
+    <string name="trash_empty_title">Trash is empty</string>
+    <string name="trash_empty_body">Files you clean up wait here for 30 days.</string>
+    <plurals name="trash_days_left">
+        <item quantity="one">%1$s · %2$d day left</item>
+        <item quantity="other">%1$s · %2$d days left</item>
+    </plurals>
+    <string name="trash_restore_all">Restore all</string>
+    <string name="trash_empty_action">Empty Trash</string>
+    <plurals name="trash_dialog_title">
+        <item quantity="one">Delete %d file for good?</item>
+        <item quantity="other">Delete %d files for good?</item>
+    </plurals>
+    <string name="trash_dialog_body">This frees %s and can\'t be undone.</string>
+    <string name="trash_restore_cd">Restore %s</string>
+
+    <!-- Files -->
+    <string name="files_title">Files</string>
+    <string name="files_up_cd">Up one folder</string>
+    <string name="files_denied_title">Allow access to browse</string>
+    <string name="files_denied_body">Tidy needs access to your files before it can show them.</string>
+    <string name="files_empty">This folder is empty.</string>
+    <plurals name="files_move">
+        <item quantity="one">Move %d item to Trash</item>
+        <item quantity="other">Move %d items to Trash</item>
+    </plurals>
+    <string name="files_bar_folders">Folders move with everything inside · restore any time for 30 days</string>
+    <string name="sort_name">Name</string>
+    <string name="sort_size">Size</string>
+    <string name="sort_newest">Newest</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_scanning">Scanning</string>
+    <string name="settings_large_files">Large files start at</string>
+    <string name="settings_old_downloads">Downloads count as old after</string>
+    <string name="settings_photo_limit">Compare this many newest photos</string>
+    <string name="settings_scan_on_open">Scan when the app opens</string>
+    <string name="settings_scan_on_open_detail">Turn off to scan only when you ask. Faster to open on a full phone.</string>
+    <string name="settings_rescan_note">Changing a size, age or photo count scans again when you go back to Clean up.</string>
+    <string name="settings_trash">Trash</string>
+    <string name="settings_trash_detail">Files are deleted for good after 30 days.</string>
+    <string name="settings_access">Access</string>
+    <string name="settings_access_on">All files access is on</string>
+    <string name="settings_access_off">All files access is off</string>
+    <string name="settings_access_on_detail">Tap to review it in Android settings.</string>
+    <string name="settings_access_off_detail">Tidy can\'t scan until you allow it.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_about_title">Tidy File Cleaner %s</string>
+    <string name="settings_about_body">Files never leave your phone. Nothing is deleted until you empty Trash.</string>
+
+    <!-- Messages -->
+    <string name="msg_scan_failed">The scan stopped unexpectedly. Try again.</string>
+    <plurals name="msg_move_failed">
+        <item quantity="one">%d file couldn\'t be moved and was left where it is.</item>
+        <item quantity="other">%d files couldn\'t be moved and were left where they are.</item>
+    </plurals>
+    <plurals name="msg_moved">
+        <item quantity="one">Moved %1$d item (%2$s) to Trash.</item>
+        <item quantity="other">Moved %1$d items (%2$s) to Trash.</item>
+    </plurals>
+    <plurals name="msg_restore_failed">
+        <item quantity="one">%d file couldn\'t be restored.</item>
+        <item quantity="other">%d files couldn\'t be restored.</item>
+    </plurals>
+</resources>
