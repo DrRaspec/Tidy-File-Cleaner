@@ -52,6 +52,8 @@ class TrashStore(private val dir: File) {
                 )
             }.filter { File(dir, it.id).exists() }
         } catch (e: Exception) {
+            // Unreadable index: keep a copy so a later save can't silently erase what it still describes.
+            runCatching { index.copyTo(File(dir, "index.json.corrupt"), overwrite = true) }
             emptyList()
         }
     }
@@ -80,10 +82,14 @@ class TrashStore(private val dir: File) {
             val id = UUID.randomUUID().toString()
             // Folders move whole, so measure them before they go.
             val size = if (src.isDirectory) sizeOf(src) else item.sizeBytes
+            // Changed since the scan (edited, replaced): the user reviewed a different file, so leave it alone.
+            if (src.isFile && src.length() != item.sizeBytes) { failed++; continue }
             if ((src.isFile || src.isDirectory) && moveFile(src, File(dir, id))) {
                 current += TrashEntry(id, item.name, item.path, size, item.kind, now)
                 moved += item.path
                 bytes += size
+                // Save as we go so a crash can't leave moved files that the index doesn't know about.
+                if (moved.size % 25 == 0) save(current)
             } else failed++
         }
         save(current)
@@ -114,7 +120,7 @@ class TrashStore(private val dir: File) {
         var deleted = 0
         for (entry in current.filter { ids == null || it.id in ids }) {
             val f = File(dir, entry.id)
-            if (!f.exists() || f.delete()) { current.remove(entry); deleted++ }
+            if (!f.exists() || f.deleteRecursively()) { current.remove(entry); deleted++ }
         }
         save(current)
         return deleted
@@ -141,6 +147,10 @@ class TrashStore(private val dir: File) {
     /** Rename when possible, otherwise copy then delete, and only delete the source after the copy checks out. */
     private fun moveFile(src: File, dst: File): Boolean {
         if (src.renameTo(dst)) return true
+        // Copy fallback needs room for a second copy; don't start one that could fill the disk.
+        val needed = if (src.isDirectory) sizeOf(src) else src.length()
+        val room = (dst.parentFile ?: dst).usableSpace
+        if (room < needed + 50L * 1024 * 1024) return false
         return try {
             if (src.isDirectory) {
                 src.copyRecursively(dst, overwrite = false)

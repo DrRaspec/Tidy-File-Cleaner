@@ -46,7 +46,8 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
         }
     }
 
-    BackHandler(enabled = state.screen == Screen.Review || state.screen == Screen.Trash || state.screen == Screen.Done) { vm.goHome() }
+    BackHandler(enabled = state.screen == Screen.Review || state.screen == Screen.Trash) { vm.goHome() }
+    BackHandler(enabled = state.screen == Screen.Done) { vm.doneBack() }
     BackHandler(enabled = state.screen == Screen.Scanning) { vm.stopScan() }
     BackHandler(enabled = state.screen == Screen.Files) { vm.filesBack() }
     BackHandler(enabled = state.screen == Screen.Settings) { vm.goHome() }

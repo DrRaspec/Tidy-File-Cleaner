@@ -6,6 +6,7 @@ import dev.bunleng.tidyfilecleaner.data.FileKind
 import dev.bunleng.tidyfilecleaner.data.ReviewGroup
 import dev.bunleng.tidyfilecleaner.data.ScanResult
 import dev.bunleng.tidyfilecleaner.data.formatBytes
+import dev.bunleng.tidyfilecleaner.data.safeToRemove
 import dev.bunleng.tidyfilecleaner.data.kindOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -62,5 +63,27 @@ class ModelTest {
         assertEquals(FileKind.Photo, kindOf("IMG_1.JPG"))
         assertEquals(FileKind.Video, kindOf("clip.mp4"))
         assertEquals(FileKind.Document, kindOf("notes"))
+    }
+
+    @Test fun missingKeeperBlocksWholeGroup() {
+        val all = dup.files.map { it.path }.toSet()
+        val exists = { p: String -> p != "/s/a" }
+        assertEquals(emptyList<String>(), safeToRemove(listOf(dup), all, exists).map { it.name })
+    }
+
+    @Test fun presentKeeperAllowsOnlySelectedCopies() {
+        val out = safeToRemove(listOf(dup), setOf("/s/a", "/s/b"), { true })
+        assertEquals(listOf("b"), out.map { it.name })
+    }
+
+    @Test fun groupsWithoutKeeperIgnoreExistenceOfFirstFile() {
+        val out = safeToRemove(listOf(junk), setOf("/s/x.tmp", "/s/y.log"), { false })
+        assertEquals(listOf("x.tmp", "y.log"), out.map { it.name })
+    }
+
+    @Test fun otherGroupsStillWorkWhenOneKeeperIsMissing() {
+        val dup2 = ReviewGroup("d2", listOf(file("k"), file("m")), hasKeeper = true)
+        val out = safeToRemove(listOf(dup, dup2), setOf("/s/b", "/s/m"), { it != "/s/a" })
+        assertEquals(listOf("m"), out.map { it.name })
     }
 }

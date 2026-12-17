@@ -13,6 +13,7 @@ import dev.bunleng.tidyfilecleaner.data.toFileItem
 import dev.bunleng.tidyfilecleaner.data.ReviewGroup
 import dev.bunleng.tidyfilecleaner.data.ScanProgress
 import dev.bunleng.tidyfilecleaner.data.ScanResult
+import dev.bunleng.tidyfilecleaner.data.safeToRemove
 import dev.bunleng.tidyfilecleaner.data.Scanner
 import dev.bunleng.tidyfilecleaner.data.Screen
 import dev.bunleng.tidyfilecleaner.data.Storage
@@ -119,6 +120,11 @@ class TidyViewModel(app: Application) : AndroidViewModel(app) {
         // Restored files are missing from the results, so look again instead of showing stale numbers.
         if (_state.value.stale && Storage.hasAccess(appContext)) startScan() else _state.update { it.copy(screen = Screen.Home) }
     }
+    fun doneBack() {
+        val st = _state.value
+        val left = st.result?.removableCount(st.reviewType) ?: 0
+        if (left > 0) _state.update { it.copy(screen = Screen.Review, selected = emptySet()) } else goHome()
+    }
     fun openTrash() = _state.update { it.copy(screen = Screen.Trash) }
     fun dismissMessage() = _state.update { it.copy(message = null) }
 
@@ -140,7 +146,7 @@ class TidyViewModel(app: Application) : AndroidViewModel(app) {
     fun moveToTrash() {
         val st = _state.value
         val result = st.result ?: return
-        val items = result.groupsFor(st.reviewType).flatMap { it.removable }.filter { it.path in st.selected }
+        val items = safeToRemove(result.groupsFor(st.reviewType), st.selected) { File(it).exists() }
         if (items.isEmpty() || st.busy) return
         _state.update { it.copy(busy = true) }
         scope.launch {

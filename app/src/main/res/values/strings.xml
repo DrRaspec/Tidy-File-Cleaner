@@ -128,7 +128,7 @@
 
     <!-- Trash -->
     <string name="trash_title">Trash</string>
-    <string name="trash_banner">Files are deleted for good after 30 days.</string>
+    <string name="trash_banner">Files are deleted for good after 30 days, or if you uninstall the app or clear its data. Restore anything you want to keep.</string>
     <string name="trash_empty_title">Trash is empty</string>
     <string name="trash_empty_body">Files you clean up wait here for 30 days.</string>
     <plurals name="trash_days_left">

@@ -28,6 +28,15 @@ data class ReviewGroup(val id: String, val files: List<FileItem>, val hasKeeper:
     val removable: List<FileItem> get() = if (hasKeeper) files.drop(1) else files
 }
 
+/**
+ * The selected files that are safe to remove. A group with a keeper is skipped when its kept file
+ * is gone (deleted outside the app since the scan), because removing the rest would delete every copy.
+ */
+fun safeToRemove(groups: List<ReviewGroup>, selected: Set<String>, exists: (String) -> Boolean): List<FileItem> =
+    groups.filter { !it.hasKeeper || exists(it.files.first().path) }
+        .flatMap { it.removable }
+        .filter { it.path in selected }
+
 enum class CategoryType(
     @StringRes val titleRes: Int,
     val accent: Accent,
