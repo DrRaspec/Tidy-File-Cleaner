@@ -112,6 +112,32 @@ fun SettingsScreen(
                 )
             }
 
+            Section(stringResource(R.string.settings_privacy)) {
+                InfoRow(stringResource(R.string.settings_privacy_offline), stringResource(R.string.settings_privacy_offline_detail))
+                InfoRow(stringResource(R.string.settings_privacy_access), stringResource(R.string.settings_privacy_access_detail))
+                InfoRow(stringResource(R.string.settings_privacy_safe), stringResource(R.string.settings_privacy_safe_detail))
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val open = { url: String ->
+                    runCatching {
+                        context.startActivity(
+                            android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                                .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                    }
+                    Unit
+                }
+                LinkRow(
+                    title = stringResource(R.string.settings_policy),
+                    detail = stringResource(R.string.settings_policy_detail),
+                    onClick = { open("https://tidy-file-cleaner-privacy-policy.bunleng.dev/privacy") },
+                )
+                LinkRow(
+                    title = stringResource(R.string.settings_developer),
+                    detail = stringResource(R.string.settings_developer_detail),
+                    onClick = { open("https://bunleng.dev") },
+                )
+            }
+
             Section(stringResource(R.string.settings_about)) {
                 Text(stringResource(R.string.settings_about_title, versionName), style = MaterialTheme.typography.titleSmall)
                 Text(
@@ -152,6 +178,14 @@ private fun <T> Choice(title: String, options: List<T>, selected: T, label: @Com
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun InfoRow(title: String, detail: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        Text(detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
 

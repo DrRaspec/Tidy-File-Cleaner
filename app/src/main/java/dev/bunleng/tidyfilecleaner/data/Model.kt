@@ -49,6 +49,8 @@ enum class CategoryType(
     Screenshots(R.string.cat_screenshots, Accent.Lilac, false, R.plurals.unit_files),
     OldDownloads(R.string.cat_old_downloads, Accent.Mint, false, R.plurals.unit_files),
     JunkFiles(R.string.cat_junk_files, Accent.Orange, false, R.plurals.unit_files),
+    Installers(R.string.cat_installers, Accent.Blue, false, R.plurals.unit_files),
+    EmptyFolders(R.string.cat_empty_folders, Accent.Lilac, false, R.plurals.unit_items),
 }
 
 data class ScanResult(

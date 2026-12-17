@@ -23,6 +23,7 @@ private const val SIMILAR_DISTANCE = 5
 
 internal val imageExt = setOf("jpg", "jpeg", "png", "webp", "heic", "heif", "gif", "bmp")
 internal val videoExt = setOf("mp4", "mkv", "mov", "3gp", "webm", "avi", "m4v")
+private val installerExt = setOf("apk", "xapk", "apks", "apkm")
 private val junkExt = setOf("tmp", "temp", "log", "bak", "old", "crdownload", "part", "cache")
 
 private class Found(val file: File, val size: Long, val modified: Long)
@@ -60,6 +61,8 @@ class Scanner(
         val screenshots = mutableListOf<FileItem>()
         val oldDownloads = mutableListOf<FileItem>()
         val junk = mutableListOf<FileItem>()
+        val installers = mutableListOf<FileItem>()
+        val emptyFolders = mutableListOf<FileItem>()
         val images = mutableListOf<Found>()
         var imageBytes = 0L
         var videoBytes = 0L
@@ -69,6 +72,15 @@ class Scanner(
         // 1. Walk every folder once.
         root.walkTopDown().onEnter { dir -> dir == root || shouldEnter(dir) }.forEach { f ->
             ensureActive()
+            // Empty folders, except the top-level ones (Download, DCIM, ...) that the system expects to exist.
+            if (f.isDirectory) {
+                if (f.parentFile != root && f != root && f.list()?.isEmpty() == true) {
+                    val date = DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(f.lastModified()))
+                    emptyFolders += FileItem(f.path, f.name, "${f.parentFile?.name.orEmpty()} · $date", 0L, FileKind.Folder)
+                    counts[CategoryType.EmptyFolders] = emptyFolders.size
+                }
+                return@forEach
+            }
             if (!f.isFile) return@forEach
             val size = f.length()
             val modified = f.lastModified()
@@ -83,6 +95,7 @@ class Scanner(
             val found = Found(f, size, modified)
             val isScreenshot = isImage && f.parentFile?.name?.contains("screenshot", ignoreCase = true) == true
             if (size == 0L || ext in junkExt) junk += item(found)
+            if (ext in installerExt) installers += item(found)
             if (size >= largeBytes) large += item(found)
             if (isScreenshot) screenshots += item(found)
             if (f.path.startsWith(downloads) && modified < oldCutoff) oldDownloads += item(found)
@@ -92,9 +105,10 @@ class Scanner(
             counts[CategoryType.Screenshots] = screenshots.size
             counts[CategoryType.OldDownloads] = oldDownloads.size
             counts[CategoryType.JunkFiles] = junk.size
+            counts[CategoryType.Installers] = installers.size
             report(WALK_END * (visited.toFloat() / usedBytes).coerceAtMost(0.98f), ScanStage.Finding)
         }
-        doneTypes += listOf(CategoryType.LargeFiles, CategoryType.Screenshots, CategoryType.OldDownloads, CategoryType.JunkFiles)
+        doneTypes += listOf(CategoryType.LargeFiles, CategoryType.Screenshots, CategoryType.OldDownloads, CategoryType.JunkFiles, CategoryType.Installers, CategoryType.EmptyFolders)
         report(WALK_END, ScanStage.Comparing, force = true)
 
         // 2. Exact duplicates: same size, then same first 64 KB, then same SHA-256.
@@ -179,6 +193,8 @@ class Scanner(
                 CategoryType.Screenshots to flat(CategoryType.Screenshots, screenshots),
                 CategoryType.OldDownloads to flat(CategoryType.OldDownloads, oldDownloads),
                 CategoryType.JunkFiles to flat(CategoryType.JunkFiles, junk),
+                CategoryType.Installers to flat(CategoryType.Installers, installers),
+                CategoryType.EmptyFolders to flat(CategoryType.EmptyFolders, emptyFolders),
             ),
             imageBytes = imageBytes,
             videoBytes = videoBytes,
