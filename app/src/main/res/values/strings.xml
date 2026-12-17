@@ -189,6 +189,7 @@
     <string name="settings_privacy_safe_detail">Cleaned files go to Trash first, so you can restore them.</string>
     <string name="settings_policy">Privacy policy</string>
     <string name="settings_policy_detail">Opens in your browser</string>
+    <string name="settings_contact">Contact the developer</string>
     <string name="settings_developer">Developer website</string>
     <string name="settings_developer_detail">bunleng.dev</string>
     <string name="settings_about">About</string>

@@ -132,6 +132,11 @@ fun SettingsScreen(
                     onClick = { open("https://tidy-file-cleaner-privacy-policy.bunleng.dev/privacy") },
                 )
                 LinkRow(
+                    title = stringResource(R.string.settings_contact),
+                    detail = "yong.bunleng.cs@gmail.com",
+                    onClick = { open("mailto:yong.bunleng.cs@gmail.com") },
+                )
+                LinkRow(
                     title = stringResource(R.string.settings_developer),
                     detail = stringResource(R.string.settings_developer_detail),
                     onClick = { open("https://bunleng.dev") },
