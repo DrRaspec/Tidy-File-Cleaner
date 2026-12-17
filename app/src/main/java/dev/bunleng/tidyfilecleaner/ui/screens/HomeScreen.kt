@@ -43,9 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.bunleng.tidyfilecleaner.data.CategoryType
 import dev.bunleng.tidyfilecleaner.data.StorageInfo
 import dev.bunleng.tidyfilecleaner.data.formatBytes
-import dev.bunleng.tidyfilecleaner.ui.components.BottomNav
 import dev.bunleng.tidyfilecleaner.ui.components.SizeBadge
-import dev.bunleng.tidyfilecleaner.ui.components.Tab
 import dev.bunleng.tidyfilecleaner.ui.components.StorageBar
 import dev.bunleng.tidyfilecleaner.ui.components.TidyIcons
 import dev.bunleng.tidyfilecleaner.ui.components.TidyScreen
@@ -67,7 +65,6 @@ fun HomeScreen(
     onOpenCategory: (CategoryType) -> Unit,
     onScan: () -> Unit,
     onOpenTrash: () -> Unit,
-    onSelectTab: (Tab) -> Unit,
 ) {
     TidyScreen {
         Column(Modifier.fillMaxSize()) {
@@ -110,7 +107,6 @@ fun HomeScreen(
                 }
             }
         }
-        BottomNav(Tab.Clean, onSelectTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp))
     }
 }
 

@@ -29,7 +29,7 @@ class MainActivity : ComponentActivity() {
         viewModel = ViewModelProvider(this)[TidyViewModel::class.java]
         setContent {
             TidyFileCleanerTheme {
-                TidyApp(viewModel, onRequestAccess = ::requestAccess, onManageAccess = ::openAccessSettings)
+                TidyApp(viewModel, onRequestAccess = ::requestAccess, onManageAccess = ::openAccessSettings, onOpenSystemFiles = ::openInSystemFiles)
             }
         }
     }
@@ -54,6 +54,19 @@ class MainActivity : ComponentActivity() {
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:$packageName"))
         }
         settingsLauncher.launch(intent)
+    }
+
+    /** Hands a folder the OS hides from apps over to the system Files app; falls back to Storage settings. */
+    private fun openInSystemFiles(path: String) {
+        val rel = path.removePrefix(Storage.root().path).trim('/')
+        val docId = Uri.encode("primary:$rel")
+        val view = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(Uri.parse("content://com.android.externalstorage.documents/document/$docId"), "vnd.android.document/directory")
+        try {
+            startActivity(view)
+        } catch (e: Exception) {
+            try { startActivity(Intent(Settings.ACTION_INTERNAL_STORAGE_SETTINGS)) } catch (_: Exception) {}
+        }
     }
 
     private fun afterAccessRequest() {

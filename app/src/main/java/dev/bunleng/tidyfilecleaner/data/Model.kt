@@ -134,4 +134,13 @@ data class BrowserState(
     val sort: BrowserSort = BrowserSort.Name,
     val loading: Boolean = false,
     val denied: Boolean = false,
+    /** The OS blocks apps from this folder, so an empty list would be misleading. */
+    val restricted: Boolean = false,
 )
+
+/** Android 11+ hides /Android/data and /Android/obb from every app, even with All files access. */
+fun isOsRestricted(path: String, root: String, sdk: Int): Boolean {
+    if (sdk < 30 || !path.startsWith(root)) return false
+    val rel = path.removePrefix(root).trim('/')
+    return listOf("Android/data", "Android/obb").any { rel == it || rel.startsWith("$it/") }
+}

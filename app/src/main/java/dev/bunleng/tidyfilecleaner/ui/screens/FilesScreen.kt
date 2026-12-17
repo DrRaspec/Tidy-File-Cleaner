@@ -45,12 +45,10 @@ import dev.bunleng.tidyfilecleaner.data.BrowserState
 import dev.bunleng.tidyfilecleaner.data.detail
 import dev.bunleng.tidyfilecleaner.data.toFileItem
 import dev.bunleng.tidyfilecleaner.data.formatBytes
-import dev.bunleng.tidyfilecleaner.ui.components.BottomNav
 import dev.bunleng.tidyfilecleaner.ui.components.ConfirmTrashSheet
 import dev.bunleng.tidyfilecleaner.ui.components.FilePreviewSheet
 import dev.bunleng.tidyfilecleaner.ui.components.FileRow
 import dev.bunleng.tidyfilecleaner.ui.components.PrimaryButton
-import dev.bunleng.tidyfilecleaner.ui.components.Tab
 import dev.bunleng.tidyfilecleaner.ui.components.TidyIcons
 import dev.bunleng.tidyfilecleaner.ui.components.TidyScreen
 import dev.bunleng.tidyfilecleaner.ui.components.sliceShape
@@ -69,7 +67,7 @@ fun FilesScreen(
     onSort: (BrowserSort) -> Unit,
     onMoveToTrash: () -> Unit,
     onGrantAccess: () -> Unit,
-    onSelectTab: (Tab) -> Unit,
+    onOpenSystemFiles: () -> Unit = {},
 ) {
     var showConfirm by rememberSaveable { mutableStateOf(false) }
     var previewPath by rememberSaveable { mutableStateOf<String?>(null) }
@@ -111,6 +109,22 @@ fun FilesScreen(
             }
 
             when {
+                state.restricted -> Column(
+                    Modifier.weight(1f).fillMaxWidth().padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    Text(stringResource(R.string.files_restricted_title), style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+                    Text(
+                        stringResource(R.string.files_restricted_body),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
+                    )
+                    PrimaryButton(stringResource(R.string.files_open_system), onOpenSystemFiles)
+                }
+
                 state.denied -> Column(
                     Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -217,8 +231,6 @@ fun FilesScreen(
                     )
                 }
             }
-        } else {
-            BottomNav(Tab.Files, onSelectTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp))
         }
     }
 

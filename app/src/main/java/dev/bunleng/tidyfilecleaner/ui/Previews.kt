@@ -51,7 +51,7 @@ private val groups = listOf(
         storage = storage,
         breakdown = StorageBreakdown(0.3f, 0.15f, 0.1f, 0.2f),
         freeable = "2.4 GB",
-        onOpenCategory = {}, onScan = {}, onOpenTrash = {}, onSelectTab = {},
+        onOpenCategory = {}, onScan = {}, onOpenTrash = {},
     )
 }
 
@@ -81,10 +81,10 @@ private val groups = listOf(
             ),
         ),
         rootPath = "/sdcard", busy = false,
-        onOpenFolder = {}, onUp = {}, onToggle = {}, onSort = {}, onMoveToTrash = {}, onGrantAccess = {}, onSelectTab = {},
+        onOpenFolder = {}, onUp = {}, onToggle = {}, onSort = {}, onMoveToTrash = {}, onGrantAccess = {},
     )
 }
 
 @SizePreviews @Composable private fun SettingsPreview() = TidyFileCleanerTheme {
-    SettingsScreen(AppSettings(), true, 3, 4_300_000, "1.0", {}, {}, {}, {})
+    SettingsScreen(AppSettings(), true, 3, 4_300_000, "1.0", {}, {}, {})
 }

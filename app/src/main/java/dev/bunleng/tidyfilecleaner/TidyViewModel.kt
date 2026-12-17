@@ -1,5 +1,6 @@
 package dev.bunleng.tidyfilecleaner
 
+import android.os.Build
 import android.app.Application
 import android.media.MediaScannerConnection
 import androidx.lifecycle.AndroidViewModel
@@ -13,6 +14,7 @@ import dev.bunleng.tidyfilecleaner.data.toFileItem
 import dev.bunleng.tidyfilecleaner.data.ReviewGroup
 import dev.bunleng.tidyfilecleaner.data.ScanProgress
 import dev.bunleng.tidyfilecleaner.data.ScanResult
+import dev.bunleng.tidyfilecleaner.data.isOsRestricted
 import dev.bunleng.tidyfilecleaner.data.safeToRemove
 import dev.bunleng.tidyfilecleaner.data.Scanner
 import dev.bunleng.tidyfilecleaner.data.Screen
@@ -189,7 +191,11 @@ class TidyViewModel(app: Application) : AndroidViewModel(app) {
 
     fun browse(path: String) {
         val sort = _state.value.browser.sort
-        _state.update { it.copy(browser = it.browser.copy(path = path, loading = true, denied = false)) }
+        if (isOsRestricted(path, Storage.root().path, Build.VERSION.SDK_INT)) {
+            _state.update { it.copy(browser = it.browser.copy(path = path, entries = emptyList(), selected = emptySet(), loading = false, denied = false, restricted = true)) }
+            return
+        }
+        _state.update { it.copy(browser = it.browser.copy(path = path, loading = true, denied = false, restricted = false)) }
         scope.launch {
             val entries = withContext(Dispatchers.IO) { listDirectory(File(path), sort) }
             _state.update { st ->

@@ -6,6 +6,7 @@ import dev.bunleng.tidyfilecleaner.data.FileKind
 import dev.bunleng.tidyfilecleaner.data.ReviewGroup
 import dev.bunleng.tidyfilecleaner.data.ScanResult
 import dev.bunleng.tidyfilecleaner.data.formatBytes
+import dev.bunleng.tidyfilecleaner.data.isOsRestricted
 import dev.bunleng.tidyfilecleaner.data.safeToRemove
 import dev.bunleng.tidyfilecleaner.data.kindOf
 import org.junit.Assert.assertEquals
@@ -85,5 +86,24 @@ class ModelTest {
         val dup2 = ReviewGroup("d2", listOf(file("k"), file("m")), hasKeeper = true)
         val out = safeToRemove(listOf(dup, dup2), setOf("/s/b", "/s/m"), { it != "/s/a" })
         assertEquals(listOf("m"), out.map { it.name })
+    }
+
+    private val root = "/storage/emulated/0"
+
+    @Test fun androidDataAndObbAreRestrictedFromAndroid11() {
+        assertEquals(true, isOsRestricted("$root/Android/data", root, 30))
+        assertEquals(true, isOsRestricted("$root/Android/data/com.app/files", root, 34))
+        assertEquals(true, isOsRestricted("$root/Android/obb", root, 30))
+    }
+
+    @Test fun otherFoldersAreNotRestricted() {
+        assertEquals(false, isOsRestricted("$root/Android", root, 34))
+        assertEquals(false, isOsRestricted("$root/Android/media", root, 34))
+        assertEquals(false, isOsRestricted("$root/Android/database", root, 34))
+        assertEquals(false, isOsRestricted("$root/Download", root, 34))
+    }
+
+    @Test fun olderAndroidCanStillReadThem() {
+        assertEquals(false, isOsRestricted("$root/Android/data", root, 29))
     }
 }

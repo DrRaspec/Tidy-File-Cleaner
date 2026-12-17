@@ -150,6 +150,9 @@
     <string name="files_denied_title">Allow access to browse</string>
     <string name="files_denied_body">Tidy needs access to your files before it can show them.</string>
     <string name="files_empty">This folder is empty.</string>
+    <string name="files_restricted_title">Android protects this folder</string>
+    <string name="files_restricted_body">Since Android 11, the system blocks every app from reading app data and obb folders, so Tidy can\'t show or clean them. You can look at them in your phone\'s Files app. Some phones don\'t allow even that.</string>
+    <string name="files_open_system">Open in Files app</string>
     <plurals name="files_move">
         <item quantity="one">Move %d item to Trash</item>
         <item quantity="other">Move %d items to Trash</item>

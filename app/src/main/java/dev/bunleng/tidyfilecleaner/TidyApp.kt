@@ -3,13 +3,26 @@ package dev.bunleng.tidyfilecleaner
 import androidx.compose.ui.res.stringResource
 import dev.bunleng.tidyfilecleaner.R
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import dev.bunleng.tidyfilecleaner.ui.components.BottomNav
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import dev.bunleng.tidyfilecleaner.data.CategoryType
@@ -35,7 +48,7 @@ private fun summaries(result: ScanResult?): List<CategorySummary> = CategoryType
 }
 
 @Composable
-fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -> Unit) {
+fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -> Unit, onOpenSystemFiles: (String) -> Unit = {}) {
     val state by vm.state.collectAsState()
     val context = LocalContext.current
     val goToTab: (Tab) -> Unit = { tab ->
@@ -52,6 +65,7 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
     BackHandler(enabled = state.screen == Screen.Files) { vm.filesBack() }
     BackHandler(enabled = state.screen == Screen.Settings) { vm.goHome() }
 
+    Box {
     Crossfade(targetState = state.screen, label = "screen") { current ->
         when (current) {
             Screen.Access -> AccessScreen(onAllow = onRequestAccess, onSkip = vm::skipAccess)
@@ -82,8 +96,7 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
                     onOpenCategory = vm::openCategory,
                     onScan = onRequestAccess,
                     onOpenTrash = vm::openTrash,
-                    onSelectTab = goToTab,
-                )
+                    )
             }
 
             Screen.Review -> ReviewScreen(
@@ -125,7 +138,7 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
                 onSort = vm::sortBrowser,
                 onMoveToTrash = vm::moveBrowserSelection,
                 onGrantAccess = onRequestAccess,
-                onSelectTab = goToTab,
+                onOpenSystemFiles = { onOpenSystemFiles(state.browser.path) },
             )
 
             Screen.Settings -> SettingsScreen(
@@ -137,7 +150,6 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
                 onChange = vm::updateSettings,
                 onOpenTrash = vm::openTrash,
                 onManageAccess = onManageAccess,
-                onSelectTab = goToTab,
             )
 
             Screen.Trash -> TrashScreen(
@@ -149,6 +161,23 @@ fun TidyApp(vm: TidyViewModel, onRequestAccess: () -> Unit, onManageAccess: () -
                 onEmpty = vm::emptyTrash,
             )
         }
+    }
+
+    val navTab = when (state.screen) {
+        Screen.Home -> Tab.Clean
+        Screen.Files -> Tab.Files
+        Screen.Settings -> Tab.Settings
+        else -> null
+    }
+    val showNav = navTab != null && !(state.screen == Screen.Files && state.browser.selected.isNotEmpty())
+    var lastTab by remember { mutableStateOf(Tab.Clean) }
+    if (navTab != null) lastTab = navTab
+    AnimatedVisibility(
+        visible = showNav,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp),
+        enter = fadeIn() + slideInVertically { it / 2 },
+        exit = fadeOut() + slideOutVertically { it / 2 },
+    ) { BottomNav(lastTab, goToTab) }
     }
 
     state.message?.let { message ->

@@ -32,8 +32,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.bunleng.tidyfilecleaner.data.AppSettings
 import dev.bunleng.tidyfilecleaner.data.formatBytes
-import dev.bunleng.tidyfilecleaner.ui.components.BottomNav
-import dev.bunleng.tidyfilecleaner.ui.components.Tab
 import dev.bunleng.tidyfilecleaner.ui.components.TidyIcons
 import dev.bunleng.tidyfilecleaner.ui.components.TidyScreen
 import dev.bunleng.tidyfilecleaner.ui.theme.tidy
@@ -49,7 +47,6 @@ fun SettingsScreen(
     onChange: (AppSettings) -> Unit,
     onOpenTrash: () -> Unit,
     onManageAccess: () -> Unit,
-    onSelectTab: (Tab) -> Unit,
 ) {
     TidyScreen {
         Column(
@@ -124,7 +121,6 @@ fun SettingsScreen(
                 )
             }
         }
-        BottomNav(Tab.Settings, onSelectTab, Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp))
     }
 }
 
